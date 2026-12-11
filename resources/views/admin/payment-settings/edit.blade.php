@@ -1,14 +1,14 @@
 @extends('layouts.admin')
 
-@section('title', 'Rekening & DANA')
+@section('title', 'Pengaturan Pembayaran')
 
 @section('content')
 <div class="mx-auto max-w-3xl space-y-6">
     <div>
-        <h2 class="text-2xl font-bold text-gray-900">Tujuan Pembayaran Pembeli</h2>
+        <h2 class="text-2xl font-bold text-gray-900">Pengaturan Pembayaran</h2>
         <p class="mt-1 text-sm text-gray-500">
             Isi rekening bank dan/atau akun DANA milik admin. Informasi ini ditampilkan kepada pembeli saat checkout dan di halaman pesanan.
-            Ini berbeda dari rekening seller untuk pencairan dana.
+            QRIS ditampilkan kepada seller untuk membayar biaya aktivasi.
         </p>
     </div>
 
@@ -28,9 +28,31 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('admin.payment-settings.update') }}" class="space-y-6">
+    <form method="POST" action="{{ route('admin.payment-settings.update') }}" enctype="multipart/form-data" class="space-y-6">
         @csrf
         @method('PUT')
+
+        <section class="space-y-4 rounded-2xl border border-sky-100 bg-white p-6 shadow-sm">
+            <div>
+                <h3 class="text-lg font-semibold text-gray-900">QRIS Aktivasi Seller</h3>
+                <p class="mt-1 text-xs text-gray-500">Unggah QRIS resmi untuk biaya aktivasi seller. Format JPG, JPEG, atau PNG; maksimal 2 MB.</p>
+            </div>
+            @if($qrisImage)
+                <div>
+                    <p class="mb-2 text-sm font-medium text-gray-700">QRIS saat ini</p>
+                    <img src="{{ Storage::url($qrisImage) }}" alt="QRIS aktivasi seller" class="max-h-64 rounded-xl border border-gray-200">
+                </div>
+            @endif
+            <div>
+                <label for="qris_image" class="mb-1 block text-sm font-medium text-gray-700">
+                    {{ $qrisImage ? 'Ganti gambar QRIS' : 'Pilih gambar QRIS' }}
+                </label>
+                <input id="qris_image" name="qris_image" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                @error('qris_image')
+                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
+            </div>
+        </section>
 
         <section class="space-y-4 rounded-2xl border border-sky-100 bg-white p-6 shadow-sm">
             <div>
@@ -68,7 +90,7 @@
 
         <div class="flex justify-end">
             <button type="submit" class="rounded-lg bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-700">
-                Simpan Tujuan Pembayaran
+                Simpan Pengaturan Pembayaran
             </button>
         </div>
     </form>
